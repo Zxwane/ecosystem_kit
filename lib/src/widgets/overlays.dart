@@ -75,12 +75,41 @@ Future<String?> ecoScope(BuildContext context, {required String title, required 
   );
 }
 
+/// A dialog in the same style as [ecoConfirm] with a body of its own, such as
+/// a small form. [body] and [actions] get the dialog's context, so a button
+/// can pop it with a value. Tapping outside returns null.
+Future<T?> showEcoDialog<T>(
+  BuildContext context, {
+  required String title,
+  String? message,
+  required WidgetBuilder body,
+  required List<Widget> Function(BuildContext ctx) actions,
+  String barrierLabel = 'Cancel',
+}) {
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: barrierLabel,
+    barrierColor: const Color(0x73000000),
+    transitionDuration: const Duration(milliseconds: 240),
+    transitionBuilder: (ctx, a, _, child) => FadeTransition(
+      opacity: a,
+      child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(CurvedAnimation(parent: a, curve: EcoMotion.ease)), child: child),
+    ),
+    pageBuilder: (ctx, _, _) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+      child: _Cf(title: title, message: message, body: body(ctx), actions: actions(ctx)),
+    ),
+  );
+}
+
 class _Cf extends StatelessWidget {
-  const _Cf({required this.title, this.message, required this.actions, this.column = false});
+  const _Cf({required this.title, this.message, required this.actions, this.column = false, this.body});
   final String title;
   final String? message;
   final List<Widget> actions;
   final bool column;
+  final Widget? body;
 
   @override
   Widget build(BuildContext context) {
@@ -97,11 +126,12 @@ class _Cf extends StatelessWidget {
             const SizedBox(height: 6),
             if (message != null && message!.isNotEmpty) Text(message!, style: TextStyle(color: t.mute, fontSize: 16, height: 1.45)),
             const SizedBox(height: 18),
+            if (body != null) ...[body!, const SizedBox(height: 18)],
             if (column)
               ...actions
             else
               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), actions[i]],
+                for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), Flexible(child: actions[i])],
               ]),
           ]),
         ),
@@ -118,7 +148,9 @@ class EcoToast {
   static void show(BuildContext context, String message, {String? action, VoidCallback? onAction, Duration? duration}) {
     final d = duration ?? Duration(milliseconds: action == null ? 2600 : 6000);
     hide();
-    final overlay = Overlay.of(context, rootOverlay: true);
+    // A context above the overlay, like a navigator's own after a sheet pops,
+    // still finds it through the root navigator.
+    final overlay = Navigator.maybeOf(context, rootNavigator: true)?.overlay ?? Overlay.of(context, rootOverlay: true);
     final t = EcoTokens.of(context);
     _entry = OverlayEntry(
       builder: (ctx) => Positioned(

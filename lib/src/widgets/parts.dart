@@ -159,8 +159,26 @@ class EcoPick extends StatelessWidget {
 
 /// A minus, value, plus control. Holding a button repeats after 420ms.
 class EcoStep extends StatefulWidget {
-  const EcoStep({super.key, required this.label, required this.onStep, this.canDown = true, this.canUp = true, this.every = const Duration(milliseconds: 110), this.expand = false, this.bg});
+  const EcoStep({
+    super.key,
+    required this.label,
+    required this.onStep,
+    this.canDown = true,
+    this.canUp = true,
+    this.every = const Duration(milliseconds: 110),
+    this.expand = false,
+    this.bg,
+    this.buttonWidth = 44,
+    this.labelColor,
+    this.downLabel = 'Less',
+    this.upLabel = 'More',
+  });
   final String label;
+  /// Width of the minus and plus buttons (the page uses 36 in narrow cards).
+  final double buttonWidth;
+  final Color? labelColor;
+  final String downLabel;
+  final String upLabel;
   final void Function(int dir) onStep;
   final bool canDown;
   final bool canUp;
@@ -222,7 +240,7 @@ class _EcoStepState extends State<EcoStep> {
           onPointerUp: on ? (_) => _up(dir) : null,
           onPointerCancel: (_) => _stop(),
           child: SizedBox(
-            width: 44,
+            width: widget.buttonWidth,
             height: 42,
             child: Center(child: Opacity(opacity: on ? 1 : 0.3, child: Text(s, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: t.ink)))),
           ),
@@ -232,14 +250,15 @@ class _EcoStepState extends State<EcoStep> {
   @override
   Widget build(BuildContext context) {
     final t = EcoTokens.of(context);
-    final v = Text(widget.label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, fontFeatures: [FontFeature.tabularFigures()]));
+    final v = Text(widget.label,
+        textAlign: TextAlign.center, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: widget.labelColor, fontFeatures: const [FontFeature.tabularFigures()]));
     return Container(
       height: 42,
       decoration: BoxDecoration(color: widget.bg ?? t.panel, borderRadius: BorderRadius.circular(12)),
       child: Row(mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min, children: [
-        _b('\u2212', -1, widget.canDown, t, 'Less'),
+        _b('\u2212', -1, widget.canDown, t, widget.downLabel),
         if (widget.expand) Expanded(child: v) else SizedBox(width: 92, child: v),
-        _b('+', 1, widget.canUp, t, 'More'),
+        _b('+', 1, widget.canUp, t, widget.upLabel),
       ]),
     );
   }
