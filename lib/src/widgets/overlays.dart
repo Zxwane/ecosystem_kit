@@ -19,6 +19,7 @@ Future<T?> showEcoSheet<T>(BuildContext context, {required WidgetBuilder builder
 }
 
 /// The confirm step used before any action. Returns true only on the main button.
+/// With [danger], the main button reads in red, as for deletes.
 Future<bool> ecoConfirm(
   BuildContext context, {
   required String title,
@@ -27,42 +28,86 @@ Future<bool> ecoConfirm(
   String cancel = 'Cancel',
   bool danger = false,
 }) async {
-  final r = await showDialog<bool>(
+  final r = await showGeneralDialog<bool>(
     context: context,
-    barrierColor: Colors.black54,
-    builder: (ctx) {
-      final t = EcoTokens.of(ctx);
-      return Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, height: 1.15)),
-            if (message != null) ...[const SizedBox(height: 8), Text(message, style: TextStyle(color: t.mute, fontSize: 16))],
-            const SizedBox(height: 20),
-            Row(children: [
-              Expanded(child: EcoButton(label: cancel, kind: EcoButtonKind.plain, height: 46, onTap: () => Navigator.pop(ctx, false))),
-              const SizedBox(width: 10),
-              Expanded(
-                child: danger
-                    ? Material(
-                        color: t.now,
-                        borderRadius: BorderRadius.circular(16),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () => Navigator.pop(ctx, true),
-                          child: SizedBox(height: 46, child: Center(child: Text(confirm, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 17)))),
-                        ),
-                      )
-                    : EcoButton(label: confirm, height: 46, onTap: () => Navigator.pop(ctx, true)),
-              ),
-            ]),
-          ]),
-        ),
-      );
-    },
+    barrierDismissible: true,
+    barrierLabel: cancel,
+    barrierColor: const Color(0x73000000),
+    transitionDuration: const Duration(milliseconds: 240),
+    transitionBuilder: (ctx, a, _, child) => FadeTransition(
+      opacity: a,
+      child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(CurvedAnimation(parent: a, curve: EcoMotion.ease)), child: child),
+    ),
+    pageBuilder: (ctx, _, _) => _Cf(
+      title: title,
+      message: message,
+      actions: [
+        EcoButton(label: cancel, kind: EcoButtonKind.plain, height: 46, onTap: () => Navigator.pop(ctx, false)),
+        EcoButton(label: confirm, kind: danger ? EcoButtonKind.danger : EcoButtonKind.primary, height: 46, onTap: () => Navigator.pop(ctx, true)),
+      ],
+    ),
   );
   return r ?? false;
+}
+
+/// Asks which showings of a repeating block a change covers. Each choice is
+/// its own confirmation; Cancel returns null.
+Future<String?> ecoScope(BuildContext context, {required String title, required String message, required List<(String, String)> options}) {
+  return showGeneralDialog<String>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Cancel',
+    barrierColor: const Color(0x73000000),
+    transitionDuration: const Duration(milliseconds: 240),
+    transitionBuilder: (ctx, a, _, child) => FadeTransition(
+      opacity: a,
+      child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(CurvedAnimation(parent: a, curve: EcoMotion.ease)), child: child),
+    ),
+    pageBuilder: (ctx, _, _) => _Cf(
+      title: title,
+      message: message,
+      column: true,
+      actions: [
+        for (final o in options) Padding(padding: const EdgeInsets.only(bottom: 8), child: EcoButton(label: o.$2, kind: EcoButtonKind.plain, height: 48, expand: true, onTap: () => Navigator.pop(ctx, o.$1))),
+        EcoButton(label: 'Cancel', kind: EcoButtonKind.plain, height: 52, expand: true, onTap: () => Navigator.pop(ctx)),
+      ],
+    ),
+  );
+}
+
+class _Cf extends StatelessWidget {
+  const _Cf({required this.title, this.message, required this.actions, this.column = false});
+  final String title;
+  final String? message;
+  final List<Widget> actions;
+  final bool column;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = EcoTokens.of(context);
+    return Center(
+      child: Material(
+        color: t.sheet,
+        borderRadius: BorderRadius.circular(26),
+        child: Container(
+          width: (MediaQuery.sizeOf(context).width - 48).clamp(0, 340),
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 14),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.2)),
+            const SizedBox(height: 6),
+            if (message != null && message!.isNotEmpty) Text(message!, style: TextStyle(color: t.mute, fontSize: 16, height: 1.45)),
+            const SizedBox(height: 18),
+            if (column)
+              ...actions
+            else
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), actions[i]],
+              ]),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 /// A slim pill message near the bottom of the screen, with an optional Undo.
@@ -70,15 +115,16 @@ class EcoToast {
   static OverlayEntry? _entry;
   static Timer? _timer;
 
-  static void show(BuildContext context, String message, {String? action, VoidCallback? onAction, Duration duration = const Duration(seconds: 4)}) {
+  static void show(BuildContext context, String message, {String? action, VoidCallback? onAction, Duration? duration}) {
+    final d = duration ?? Duration(milliseconds: action == null ? 2600 : 6000);
     hide();
     final overlay = Overlay.of(context, rootOverlay: true);
     final t = EcoTokens.of(context);
     _entry = OverlayEntry(
       builder: (ctx) => Positioned(
-        left: 24,
-        right: 24,
-        bottom: 96 + MediaQuery.paddingOf(ctx).bottom,
+        left: 86,
+        right: 86,
+        bottom: 92 + MediaQuery.paddingOf(ctx).bottom,
         child: Center(
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
@@ -106,7 +152,7 @@ class EcoToast {
                             onAction?.call();
                           },
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7.5),
                             child: Text(action, style: TextStyle(color: t.sunInk, fontWeight: FontWeight.w700, fontSize: 14)),
                           ),
                         ),
@@ -121,7 +167,7 @@ class EcoToast {
       ),
     );
     overlay.insert(_entry!);
-    _timer = Timer(duration, hide);
+    _timer = Timer(d, hide);
   }
 
   static void hide() {
