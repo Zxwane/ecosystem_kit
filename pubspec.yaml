@@ -1,0 +1,31 @@
+name: ecosystem_kit
+description: Shared Flutter kit for my apps. Theme, colours, fonts, motion, common widgets, Supabase sign-in, a local-first store with sync, and a home screen widget bridge.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/Zxwane/ecosystem_kit
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^2.18.0
+  sqflite: ^2.4.2
+  path: ^1.9.0
+  flutter_svg: ^2.2.0
+  home_widget: ^0.11.0
+  shared_preferences: ^2.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.3.6
+
+flutter:
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit.ttf
