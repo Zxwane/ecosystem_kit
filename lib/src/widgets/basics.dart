@@ -66,8 +66,10 @@ enum EcoButtonKind { primary, plain, danger, quiet }
 
 /// The standard big button: 52 tall, 16 radius, bold label.
 class EcoButton extends StatelessWidget {
-  const EcoButton({super.key, required this.label, this.onTap, this.kind = EcoButtonKind.primary, this.icon, this.expand = false, this.height = 52});
+  const EcoButton({super.key, required this.label, this.onTap, this.kind = EcoButtonKind.primary, this.icon, this.expand = false, this.height = 52, this.padX = 20});
   final String label;
+  /// Side padding; the editor's Delete and Duplicate use 14, like the page.
+  final double padX;
   final VoidCallback? onTap;
   final EcoButtonKind kind;
   final String? icon;
@@ -95,7 +97,7 @@ class EcoButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Container(height: height, padding: const EdgeInsets.symmetric(horizontal: 20), alignment: Alignment.center, child: child),
+          child: Container(height: height, padding: EdgeInsets.symmetric(horizontal: padX), alignment: Alignment.center, child: child),
         ),
       ),
     );
