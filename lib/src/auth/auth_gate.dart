@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/eco_theme.dart';
 import '../widgets/basics.dart';
+import 'links.dart';
 
 /// Shows a sign-in screen for the shared Ecosystem account.
 ///
@@ -54,7 +55,7 @@ class _EcoSignInScreenState extends State<EcoSignInScreen> {
         await _c.auth.signInWithPassword(email: email, password: pass);
         if (mounted) widget.onDone?.call();
       } else {
-        final r = await _c.auth.signUp(email: email, password: pass);
+        final r = await _c.auth.signUp(email: email, password: pass, emailRedirectTo: EcoAuthLinks.redirect);
         if (r.session != null) {
           if (mounted) widget.onDone?.call();
         } else {
@@ -90,7 +91,7 @@ class _EcoSignInScreenState extends State<EcoSignInScreen> {
       return;
     }
     try {
-      await _c.auth.resetPasswordForEmail(email);
+      await _c.auth.resetPasswordForEmail(email, redirectTo: EcoAuthLinks.redirect);
       setState(() {
         _msg = 'If that email has an account, a reset link is on its way.';
         _msgIsError = false;

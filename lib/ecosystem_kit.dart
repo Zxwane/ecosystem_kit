@@ -14,4 +14,5 @@ export 'src/data/sync.dart';
 export 'src/data/backend.dart';
 export 'src/auth/auth_gate.dart';
 export 'src/auth/account.dart';
+export 'src/auth/links.dart';
 export 'src/home_widget_bridge.dart';

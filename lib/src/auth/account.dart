@@ -5,6 +5,7 @@ import '../data/local_store.dart';
 import '../theme/eco_theme.dart';
 import '../widgets/basics.dart';
 import '../widgets/parts.dart';
+import 'links.dart';
 
 /// The signed-in person's shared profile (core.profiles), used by every app.
 /// The username is kept on the phone too, so it shows offline.
@@ -101,7 +102,7 @@ class EcoProfile extends ChangeNotifier {
     if (!v.contains('@') || v.length < 5) return 'Enter a full email address.';
     if (v.toLowerCase() == (email ?? '').toLowerCase()) return 'That\u2019s already your email.';
     try {
-      await client.auth.updateUser(UserAttributes(email: v));
+      await client.auth.updateUser(UserAttributes(email: v), emailRedirectTo: EcoAuthLinks.redirect);
     } on AuthException catch (e) {
       return e.message;
     } catch (_) {
