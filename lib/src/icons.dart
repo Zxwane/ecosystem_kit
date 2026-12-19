@@ -45,6 +45,9 @@ class EcoIcons {
     'buffer': '<path d="M5 12h14M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
     'warn': '<path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
     'copy': '<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>',
+    'fsIn': '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    'fsOut': '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+    'arrowUp': '<path d="M12 19V5M6 11l6-6 6 6"/>',
     'sync': '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
     'sunrise': '<path d="M12 3v5M5.6 9.6 7 11M2 17h20M17 11l1.4-1.4M6 17a6 6 0 0 1 12 0M4 21h16"/>',
   };
