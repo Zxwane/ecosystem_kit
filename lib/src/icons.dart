@@ -65,6 +65,7 @@ class EcoIcons {
     'receipt': '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
     'target': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
     'list': '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    'search': '<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/>',
   };
 
   /// Icons a person can pick for a block (everything except the calendar mark).
