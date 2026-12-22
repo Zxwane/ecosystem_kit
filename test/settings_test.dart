@@ -1,0 +1,55 @@
+import 'package:ecosystem_kit/ecosystem_kit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _app(Widget child) => MaterialApp(theme: EcoTheme.build(brightness: Brightness.dark), home: Scaffold(body: child));
+
+void main() {
+  testWidgets('Settings page keeps the shared order', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(EcoSettingsPage(
+      look: EcoLookBox(colours: [EcoColourPick(label: 'App colour', value: null, onChanged: (_) {})], background: 'dark', onBackground: (_) {}),
+      groups: const [EcoGroup2(title: 'Capture', children: [])],
+      danger: [EcoDangerRow(title: 'Reset the app', confirmTitle: 'Reset the app?', confirmMessage: 'm', confirmLabel: 'Reset', onConfirmed: (_) async {})],
+      version: 'Memento 1.0.0',
+    )));
+    double y(String s) => tester.getTopLeft(find.text(s)).dy;
+    expect(y('Settings'), lessThan(y('LOOK')));
+    expect(y('LOOK'), lessThan(y('CAPTURE')));
+    expect(y('CAPTURE'), lessThan(y('DANGER ZONE')));
+    expect(y('DANGER ZONE'), lessThan(y('Memento 1.0.0')));
+    expect(find.text('Default'), findsWidgets);
+  });
+
+  testWidgets('Picking a colour hands back its code, Default hands back null', (tester) async {
+    final picks = <String?>[];
+    await tester.pumpWidget(_app(EcoLookBox(colours: [EcoColourPick(label: 'App colour', value: '#3a8bff', onChanged: picks.add)], background: 'system', onBackground: (_) {})));
+    expect(find.text('Sky'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Coral'));
+    await tester.tap(find.bySemanticsLabel('Default'));
+    expect(picks, ['#ff6f4f', null]);
+  });
+
+  testWidgets('A shared colour equal to Default is not shown twice', (tester) async {
+    await tester.pumpWidget(_app(EcoLookBox(colours: [EcoColourPick(label: 'App colour', value: null, defaultColor: EcoPalette.sun.color, onChanged: (_) {})], background: 'system', onBackground: (_) {})));
+    expect(find.bySemanticsLabel('Sunflower'), findsNothing);
+    expect(find.bySemanticsLabel('Coral'), findsOneWidget);
+  });
+
+  testWidgets('Danger row runs only after the confirm', (tester) async {
+    var ran = 0;
+    await tester.pumpWidget(_app(EcoDangerRow(title: 'Reset the app', confirmTitle: 'Reset the app?', confirmMessage: 'Gone.', confirmLabel: 'Reset', onConfirmed: (_) async => ran++)));
+    await tester.tap(find.text('Reset the app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(ran, 0);
+    await tester.tap(find.text('Reset the app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(ran, 1);
+  });
+}

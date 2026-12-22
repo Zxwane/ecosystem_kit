@@ -9,6 +9,7 @@ export 'src/widgets/basics.dart';
 export 'src/widgets/overlays.dart';
 export 'src/widgets/parts.dart';
 export 'src/widgets/pickers.dart';
+export 'src/widgets/settings.dart';
 export 'src/data/local_store.dart';
 export 'src/data/sync.dart';
 export 'src/data/backend.dart';

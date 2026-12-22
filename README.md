@@ -8,6 +8,7 @@ The shared Flutter kit for my apps (Timeline, Hangry, Journal, and whatever come
 - **Palette:** the eight shared colours (`EcoPalette`) plus contrast helpers (`EcoColorMath`).
 - **Icons:** `EcoIcon('camp')`, line icons on a 24 grid.
 - **Motion:** `EcoMotion.ease`, `EcoMotion.pop` and standard lengths.
+- **Settings:** `EcoSettingsPage` lays out every app's Settings the same way: Look (`EcoLookBox` with `EcoColourPick` rows), the app's own groups, `EcoAccountGroup`, a Danger zone of `EcoDangerRow`s, then the version line.
 - **Widgets:** `EcoButton`, `EcoChip`, `EcoIconButton`, `EcoTile`, `EcoCheck`, `EcoSegmented`, `EcoSection`, `EcoGroup`, `EcoRow`, `EcoHoldStepper`, `EcoEmpty`, `showEcoSheet`, `ecoConfirm`, `EcoToast` (with Undo).
 - **Data:** `LocalStore` (SQLite on the phone, rows shaped like the cloud tables) and `SyncEngine` (pushes local edits, pulls newer rows by `updated_at`, local unsent edits always win).
 - **Account:** `EcoBackend.init(...)` and `EcoSignInScreen`, one Supabase account across every app.
