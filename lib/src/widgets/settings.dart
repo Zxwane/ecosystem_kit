@@ -109,9 +109,10 @@ class EcoLookBox extends StatelessWidget {
           ],
         ]),
       ),
+      // Spelled like the group headings above it.
       Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 8),
-        child: Text('Background', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.mute)),
+        child: Text('BACKGROUND', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.9, color: t.mute)),
       ),
       EcoSeg<String>(options: const [('system', 'System'), ('light', 'Light'), ('dark', 'Dark')], value: background, onChanged: onBackground),
     ]);

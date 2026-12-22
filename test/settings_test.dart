@@ -21,6 +21,7 @@ void main() {
     expect(y('CAPTURE'), lessThan(y('DANGER ZONE')));
     expect(y('DANGER ZONE'), lessThan(y('Memento 1.0.0')));
     expect(find.text('Default'), findsWidgets);
+    expect(find.text('BACKGROUND'), findsOneWidget);
   });
 
   testWidgets('Picking a colour hands back its code, Default hands back null', (tester) async {
