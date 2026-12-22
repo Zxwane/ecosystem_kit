@@ -4,7 +4,7 @@ The shared Flutter kit for my apps (Timeline, Hangry, Journal, and whatever come
 
 ## What's inside
 
-- **Theme:** `EcoTheme.build(brightness, accent)` and `EcoTokens.of(context)` (bg, ink, mute, line, panel, sheet, accent and its ink, now). Outfit font bundled.
+- **Theme:** `EcoTheme.build(brightness, accent)`, or `EcoTheme.mono(brightness, accent)` for the black and white look where a null accent is Default (white on black, black on white), and `EcoTokens.of(context)` (bg, ink, mute, line, panel, sheet, accent and its ink, now). Outfit font bundled.
 - **Palette:** the eight shared colours (`EcoPalette`) plus contrast helpers (`EcoColorMath`).
 - **Icons:** `EcoIcon('camp')`, line icons on a 24 grid.
 - **Motion:** `EcoMotion.ease`, `EcoMotion.pop` and standard lengths.

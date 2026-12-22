@@ -52,4 +52,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(ran, 1);
   });
+
+  test('Mono theme: Default is the ink colour on a black or white page', () {
+    final d = EcoTheme.mono(brightness: Brightness.dark).extension<EcoTokens>()!;
+    expect(d.bg, const Color(0xFF000000));
+    expect(d.sun, d.ink);
+    expect(d.sunInk, d.bg);
+    final l = EcoTheme.mono(brightness: Brightness.light, accent: EcoPalette.sky.color).extension<EcoTokens>()!;
+    expect(l.bg, const Color(0xFFFFFFFF));
+    expect(l.sun, EcoPalette.sky.color);
+  });
 }

@@ -158,4 +158,49 @@ class EcoTheme {
       }),
     );
   }
+  /// The black and white look: a true black (dark) or white (light) page,
+  /// cool greys and thin lines. [accent] null is Default, white on black and
+  /// black on white; any other app colour fills buttons and picked states.
+  static ThemeData mono({required Brightness brightness, Color? accent, Color now = EcoPalette.now}) {
+    final dark = brightness == Brightness.dark;
+    final ink = dark ? const Color(0xFFF5F6F7) : const Color(0xFF0A0B0D);
+    final bg = dark ? Colors.black : Colors.white;
+    final sun = accent ?? ink;
+    final t = EcoTokens(
+      bg: bg,
+      ink: ink,
+      mute: const Color(0xFF8A8F98),
+      line: dark ? const Color(0xFF1F2125) : const Color(0xFFE6E8EB),
+      panel: dark ? const Color(0xFF111214) : const Color(0xFFF3F4F6),
+      sheet: dark ? const Color(0xFF0B0C0E) : Colors.white,
+      sun: sun,
+      sunInk: accent == null ? bg : EcoColorMath.inkOn(accent),
+      acc: accent == null ? ink : EcoColorMath.tune(accent, bg, dark ? Colors.white : Colors.black, dark ? 3.2 : 3),
+      now: now,
+    );
+    final base = build(brightness: brightness, accent: sun);
+    final text = base.textTheme.apply(bodyColor: ink, displayColor: ink);
+    return base.copyWith(
+      extensions: [t],
+      textTheme: text,
+      scaffoldBackgroundColor: t.bg,
+      canvasColor: t.bg,
+      dividerColor: t.line,
+      colorScheme: base.colorScheme.copyWith(primary: t.sun, onPrimary: t.sunInk, surface: t.bg, onSurface: ink, surfaceContainerHighest: t.panel, outline: t.line, error: t.now),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(backgroundColor: t.sheet, modalBackgroundColor: t.sheet, modalBarrierColor: Color(dark ? 0x99000000 : 0x33000000)),
+      dialogTheme: base.dialogTheme.copyWith(backgroundColor: t.sheet),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        fillColor: t.panel,
+        hintStyle: TextStyle(color: t.mute),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: t.acc, width: 1)),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? t.sunInk : t.mute),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? t.sun : t.panel),
+        trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? t.sun : t.line),
+      ),
+      textSelectionTheme: TextSelectionThemeData(cursorColor: t.acc, selectionHandleColor: t.acc, selectionColor: t.acc.withValues(alpha: 0.25)),
+      snackBarTheme: base.snackBarTheme.copyWith(backgroundColor: ink, contentTextStyle: TextStyle(color: bg, fontFamily: fontFamily, package: fontPackage)),
+    );
+  }
 }
