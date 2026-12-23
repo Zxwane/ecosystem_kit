@@ -66,8 +66,10 @@ enum EcoButtonKind { primary, plain, danger, quiet }
 
 /// The standard big button: 52 tall, 16 radius, bold label.
 class EcoButton extends StatelessWidget {
-  const EcoButton({super.key, required this.label, this.onTap, this.kind = EcoButtonKind.primary, this.icon, this.expand = false, this.height = 52, this.padX = 20});
+  const EcoButton({super.key, required this.label, this.onTap, this.kind = EcoButtonKind.primary, this.icon, this.expand = false, this.height = 52, this.padX = 20, this.shrink = false});
   final String label;
+  /// Shrinks a label that doesn't fit, instead of cutting it short.
+  final bool shrink;
   /// Side padding; the editor's Delete and Duplicate use 14, like the page.
   final double padX;
   final VoidCallback? onTap;
@@ -87,7 +89,11 @@ class EcoButton extends StatelessWidget {
     };
     final child = Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
       if (icon != null) ...[EcoIcon(icon!, size: 20, color: fg), const SizedBox(width: 8)],
-      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: fg))),
+      Flexible(
+        child: shrink
+            ? FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: fg)))
+            : Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: fg)),
+      ),
     ]);
     return Opacity(
       opacity: onTap == null ? 0.45 : 1,

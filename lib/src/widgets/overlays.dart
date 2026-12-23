@@ -113,9 +113,8 @@ class EcoDialogAction {
 
 /// The shared pop-up card: a bold title, a quiet line of explanation, any
 /// extra content, then the buttons side by side in equal widths, Cancel
-/// first and the main action last. When a label wouldn't fit its half, the
-/// buttons stack full width instead, main action on top, so no label is
-/// ever cut short.
+/// first and the main action last. They always stay side by side; a label
+/// too long for its half shrinks to fit rather than being cut short.
 class EcoDialog extends StatelessWidget {
   const EcoDialog({super.key, this.title, this.message, this.body, required this.actions});
   final String? title;
@@ -123,30 +122,9 @@ class EcoDialog extends StatelessWidget {
   final Widget? body;
   final List<EcoDialogAction> actions;
 
-  static const _padX = 14.0;
-  static const _gap = 8.0;
-
-  bool _fits(BuildContext context, double width) {
-    if (actions.isEmpty) return true;
-    final slot = (width - _gap * (actions.length - 1)) / actions.length;
-    for (final a in actions) {
-      final tp = TextPainter(
-        text: TextSpan(text: a.label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17, fontFamily: EcoTheme.fontFamily, package: EcoTheme.fontPackage)),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      final w = tp.width;
-      tp.dispose();
-      if (w + _padX * 2 + 2 > slot) return false;
-    }
-    return true;
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = EcoTokens.of(context);
-    Widget button(EcoDialogAction a) => EcoButton(label: a.label, kind: a.kind, height: 46, padX: _padX, expand: true, onTap: a.onTap);
     return Center(
       child: Material(
         color: t.sheet,
@@ -164,16 +142,12 @@ class EcoDialog extends StatelessWidget {
               if (message != null && message!.isNotEmpty) Text(message!, style: TextStyle(color: t.mute, fontSize: 16, height: 1.45)),
               const SizedBox(height: 18),
               if (body != null) ...[body!, const SizedBox(height: 18)],
-              LayoutBuilder(builder: (context, c) {
-                if (_fits(context, c.maxWidth)) {
-                  return Row(children: [
-                    for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: _gap), Expanded(child: button(actions[i]))],
-                  ]);
-                }
-                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  for (var i = actions.length - 1; i >= 0; i--) ...[if (i < actions.length - 1) const SizedBox(height: _gap), button(actions[i])],
-                ]);
-              }),
+              Row(children: [
+                for (var i = 0; i < actions.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: EcoButton(label: actions[i].label, kind: actions[i].kind, height: 46, padX: 10, expand: true, shrink: true, onTap: actions[i].onTap)),
+                ],
+              ]),
             ]),
           ),
         ),
@@ -209,8 +183,8 @@ class _Cf extends StatelessWidget {
             if (column)
               ...actions
             else
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), Flexible(child: actions[i])],
+              Row(children: [
+                for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: actions[i])],
               ]),
           ]),
         ),
