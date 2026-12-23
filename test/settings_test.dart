@@ -69,4 +69,21 @@ void main() {
     expect(EcoProfile.pattern.hasMatch('re'), isFalse);
     expect(EcoProfile.pattern.hasMatch('remus lee'), isFalse);
   });
+
+  testWidgets('Confirm buttons sit side by side, and stack when a label would be cut', (tester) async {
+    tester.view.physicalSize = const Size(412 * 3, 900 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    Future<void> open(String label) async {
+      await tester.pumpWidget(_app(Builder(builder: (c) => TextButton(onPressed: () => ecoConfirm(c, title: 'Reset the app?', message: 'Gone.', confirm: label, danger: true), child: const Text('go')))));
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+    }
+    await open('Reset');
+    expect(tester.getTopLeft(find.text('Cancel')).dy, tester.getTopLeft(find.text('Reset')).dy);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await open('Erase everything and start over');
+    expect(tester.getTopLeft(find.text('Erase everything and start over')).dy, lessThan(tester.getTopLeft(find.text('Cancel')).dy));
+  });
 }
