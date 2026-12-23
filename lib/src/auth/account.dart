@@ -9,6 +9,10 @@ import 'links.dart';
 
 /// The signed-in person's shared profile (core.profiles), used by every app.
 /// The username is kept on the phone too, so it shows offline.
+///
+/// core.profiles holds the username in lower case, so its unique rule keeps
+/// one owner per name whatever the capitals. The capitals as typed live in
+/// the account's own metadata and are what the apps show.
 class EcoProfile extends ChangeNotifier {
   EcoProfile(this.store, this.client) {
     _sub = client.auth.onAuthStateChange.listen((_) => refresh());
@@ -18,7 +22,18 @@ class EcoProfile extends ChangeNotifier {
   final LocalStore store;
   final SupabaseClient client;
   StreamSubscription<AuthState>? _sub;
+  /// The username in lower case, as core.profiles keeps it.
   String? username;
+
+  /// The username with the capitals it was typed with.
+  String? get displayName {
+    final u = username;
+    if (u == null || u.isEmpty) return u;
+    final typed = (user?.userMetadata?[_caseKey] as String?) ?? _cachedCase;
+    return typed != null && typed.toLowerCase() == u ? typed : u;
+  }
+
+  String? _cachedCase;
 
   User? get user => client.auth.currentUser;
   String? get email => user?.email;
@@ -30,13 +45,16 @@ class EcoProfile extends ChangeNotifier {
   }
 
   /// What the apps show for the account: the username, or the email until one is set.
-  String get shown => (username?.isNotEmpty ?? false) ? username! : (email ?? 'Signed in');
+  String get shown => (username?.isNotEmpty ?? false) ? displayName! : (email ?? 'Signed in');
 
   static const _key = 'profile.username';
-  static final pattern = RegExp(r'^[a-z0-9_.]{3,24}$');
+  static const _caseKeyLocal = 'profile.usernameCase';
+  static const _caseKey = 'username_case';
+  static final pattern = RegExp(r'^[A-Za-z0-9_.]{3,24}$');
 
   Future<void> _boot() async {
     username = await store.meta(_key);
+    _cachedCase = await store.meta(_caseKeyLocal);
     notifyListeners();
     await refresh();
   }
@@ -45,9 +63,11 @@ class EcoProfile extends ChangeNotifier {
   Future<void> refresh() async {
     final u = user;
     if (u == null) {
-      if (username != null) {
+      if (username != null || _cachedCase != null) {
         username = null;
+        _cachedCase = null;
         await store.setMeta(_key, null);
+        await store.setMeta(_caseKeyLocal, null);
         notifyListeners();
       }
       return;
@@ -59,6 +79,11 @@ class EcoProfile extends ChangeNotifier {
         username = v;
         await store.setMeta(_key, v);
       }
+      final typed = u.userMetadata?[_caseKey] as String?;
+      if (typed != null && typed != _cachedCase) {
+        _cachedCase = typed;
+        await store.setMeta(_caseKeyLocal, typed);
+      }
     } catch (_) {
       // Offline: keep the copy on the phone.
     }
@@ -69,7 +94,8 @@ class EcoProfile extends ChangeNotifier {
   Future<String?> setUsername(String raw) async {
     final u = user;
     if (u == null) return 'Sign in first.';
-    final v = raw.trim().toLowerCase();
+    final typed = raw.trim();
+    final v = typed.toLowerCase();
     if (v.isEmpty) {
       try {
         await client.schema('core').from('profiles').upsert({'id': u.id, 'username': null});
@@ -81,7 +107,7 @@ class EcoProfile extends ChangeNotifier {
       notifyListeners();
       return null;
     }
-    if (!pattern.hasMatch(v)) return 'Use 3 to 24 letters, numbers, dots or underscores.';
+    if (!pattern.hasMatch(typed)) return 'Use 3 to 24 letters, numbers, dots or underscores.';
     try {
       await client.schema('core').from('profiles').upsert({'id': u.id, 'username': v});
     } on PostgrestException catch (e) {
@@ -89,8 +115,15 @@ class EcoProfile extends ChangeNotifier {
     } catch (_) {
       return 'Can\u2019t reach the server. Check your connection and try again.';
     }
+    try {
+      await client.auth.updateUser(UserAttributes(data: {_caseKey: typed}));
+    } catch (_) {
+      // The name is saved; it shows in lower case until this goes through.
+    }
     username = v;
+    _cachedCase = typed;
     await store.setMeta(_key, v);
+    await store.setMeta(_caseKeyLocal, typed);
     notifyListeners();
     return null;
   }
@@ -151,7 +184,7 @@ class EcoAccountScreen extends StatefulWidget {
 }
 
 class _EcoAccountScreenState extends State<EcoAccountScreen> {
-  late final _name = TextEditingController(text: widget.profile.username ?? '');
+  late final _name = TextEditingController(text: widget.profile.displayName ?? '');
   final _email = TextEditingController();
   final _cur = TextEditingController();
   final _new = TextEditingController();

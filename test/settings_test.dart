@@ -63,4 +63,10 @@ void main() {
     expect(l.bg, const Color(0xFFFFFFFF));
     expect(l.sun, EcoPalette.sky.color);
   });
+
+  test('Usernames may keep capitals', () {
+    expect(EcoProfile.pattern.hasMatch('Remus_Lee'), isTrue);
+    expect(EcoProfile.pattern.hasMatch('re'), isFalse);
+    expect(EcoProfile.pattern.hasMatch('remus lee'), isFalse);
+  });
 }

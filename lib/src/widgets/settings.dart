@@ -194,8 +194,10 @@ class _ColourRow extends StatelessWidget {
   }
 }
 
-/// Account and sync, the same rows in every app that has an Ecosystem
-/// account.
+/// Account and sync, the same in every app that has an Ecosystem account:
+/// one panel with the name and the sync status under it, which opens the
+/// account page, then Sign out. Sync runs by itself after changes, on
+/// reopening and on a timer.
 class EcoAccountGroup extends StatelessWidget {
   const EcoAccountGroup({super.key, required this.sync, required this.name, required this.onSignIn, required this.onSignOut, this.onEditAccount});
 
@@ -207,6 +209,8 @@ class EcoAccountGroup extends StatelessWidget {
 
   /// Signs out after the app's own confirm.
   final VoidCallback onSignOut;
+
+  /// Opens the account page. Without it the panel syncs on tap instead.
   final VoidCallback? onEditAccount;
 
   @override
@@ -224,8 +228,7 @@ class EcoAccountGroup extends StatelessWidget {
       _ => when == null ? 'Up to date' : 'Synced at ${TimeOfDay.fromDateTime(when.toLocal()).format(context)}',
     };
     return EcoGroup2(title: 'Account and sync', children: [
-      EcoRow2(icon: 'sync', title: name!, subtitle: status, chevron: false, onTap: () => sync.syncNow()),
-      if (onEditAccount != null) EcoRow2(icon: 'people', title: 'Edit account', onTap: onEditAccount),
+      EcoRow2(icon: 'people', title: name!, subtitle: status, chevron: onEditAccount != null, onTap: onEditAccount ?? () => sync.syncNow()),
       Padding(
         padding: const EdgeInsets.only(top: 8),
         child: EcoButton(label: 'Sign out', kind: EcoButtonKind.plain, expand: true, onTap: onSignOut),
