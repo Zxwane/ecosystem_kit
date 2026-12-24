@@ -32,7 +32,7 @@ Future<bool> ecoConfirm(
     context: context,
     barrierDismissible: true,
     barrierLabel: cancel,
-    barrierColor: const Color(0x73000000),
+    barrierColor: ecoDialogBarrier(context),
     transitionDuration: const Duration(milliseconds: 240),
     transitionBuilder: (ctx, a, _, child) => FadeTransition(
       opacity: a,
@@ -57,7 +57,7 @@ Future<String?> ecoScope(BuildContext context, {required String title, required 
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Cancel',
-    barrierColor: const Color(0x73000000),
+    barrierColor: ecoDialogBarrier(context),
     transitionDuration: const Duration(milliseconds: 240),
     transitionBuilder: (ctx, a, _, child) => FadeTransition(
       opacity: a,
@@ -90,7 +90,7 @@ Future<T?> showEcoDialog<T>(
     context: context,
     barrierDismissible: true,
     barrierLabel: barrierLabel,
-    barrierColor: const Color(0x73000000),
+    barrierColor: ecoDialogBarrier(context),
     transitionDuration: const Duration(milliseconds: 240),
     transitionBuilder: (ctx, a, _, child) => FadeTransition(
       opacity: a,
@@ -101,6 +101,51 @@ Future<T?> showEcoDialog<T>(
       child: _Cf(title: title, message: message, body: body(ctx), actions: actions(ctx)),
     ),
   );
+}
+
+/// The dim drawn over the page behind every pop-up. It is dark enough that
+/// rows and buttons behind a pop-up fall right back and never read as part of it.
+Color ecoDialogBarrier(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? const Color(0xCC000000) : const Color(0x8C000000);
+
+/// The pop-up card's own surface: a shade lighter than the cards behind it
+/// in dark mode, white in light mode, with a faint outline, and a lighter
+/// fill for plain buttons so Cancel reads as part of the panel.
+({Color panel, Color edge, Color button}) ecoDialogLook(BuildContext context) {
+  final t = EcoTokens.of(context);
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return dark
+      ? (panel: Color.lerp(t.panel, t.ink, 0.05)!, edge: Color.lerp(t.panel, t.ink, 0.12)!, button: Color.lerp(t.panel, t.ink, 0.10)!)
+      : (panel: t.sheet, edge: Color.lerp(t.line, t.ink, 0.04)!, button: t.panel);
+}
+
+/// The pop-up card itself, for an app's own pop-ups that can't use [EcoDialog].
+class EcoDialogCard extends StatelessWidget {
+  const EcoDialogCard({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = ecoDialogLook(context);
+    return Material(
+      color: look.panel,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: BorderSide(color: look.edge)),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+}
+
+/// Gives plain buttons inside a pop-up the panel's lighter button fill.
+class EcoDialogButtons extends StatelessWidget {
+  const EcoDialogButtons({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final t = EcoTokens.of(context);
+    return Theme(data: theme.copyWith(extensions: [...theme.extensions.values.where((e) => e is! EcoTokens), t.copyWith(panel: ecoDialogLook(context).button)]), child: child);
+  }
 }
 
 /// One button in an [EcoDialog].
@@ -126,9 +171,7 @@ class EcoDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = EcoTokens.of(context);
     return Center(
-      child: Material(
-        color: t.sheet,
-        borderRadius: BorderRadius.circular(26),
+      child: EcoDialogCard(
         child: Container(
           width: (MediaQuery.sizeOf(context).width - 48).clamp(0, 340),
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height - 96),
@@ -142,12 +185,14 @@ class EcoDialog extends StatelessWidget {
               if (message != null && message!.isNotEmpty) Text(message!, style: TextStyle(color: t.mute, fontSize: 16, height: 1.45)),
               const SizedBox(height: 18),
               if (body != null) ...[body!, const SizedBox(height: 18)],
-              Row(children: [
-                for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(child: EcoButton(label: actions[i].label, kind: actions[i].kind, height: 46, padX: 10, expand: true, shrink: true, onTap: actions[i].onTap)),
-                ],
-              ]),
+              EcoDialogButtons(
+                child: Row(children: [
+                  for (var i = 0; i < actions.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: EcoButton(label: actions[i].label, kind: actions[i].kind, height: 46, padX: 10, expand: true, shrink: true, onTap: actions[i].onTap)),
+                  ],
+                ]),
+              ),
             ]),
           ),
         ),
@@ -168,9 +213,7 @@ class _Cf extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = EcoTokens.of(context);
     return Center(
-      child: Material(
-        color: t.sheet,
-        borderRadius: BorderRadius.circular(26),
+      child: EcoDialogCard(
         child: Container(
           width: (MediaQuery.sizeOf(context).width - 48).clamp(0, 340),
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 14),
@@ -180,12 +223,13 @@ class _Cf extends StatelessWidget {
             if (message != null && message!.isNotEmpty) Text(message!, style: TextStyle(color: t.mute, fontSize: 16, height: 1.45)),
             const SizedBox(height: 18),
             if (body != null) ...[body!, const SizedBox(height: 18)],
-            if (column)
-              ...actions
-            else
-              Row(children: [
-                for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: actions[i])],
-              ]),
+            EcoDialogButtons(
+              child: column
+                  ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: actions)
+                  : Row(children: [
+                      for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: actions[i])],
+                    ]),
+            ),
           ]),
         ),
       ),

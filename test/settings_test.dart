@@ -83,4 +83,17 @@ void main() {
     expect(erase.left, greaterThan(cancel.right));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('pop-ups dim the page well behind them and lift the panel', (tester) async {
+    late BuildContext dark, light;
+    await tester.pumpWidget(Column(children: [
+      Theme(data: EcoTheme.mono(brightness: Brightness.dark), child: Builder(builder: (c) { dark = c; return const SizedBox(); })),
+      Theme(data: EcoTheme.mono(brightness: Brightness.light), child: Builder(builder: (c) { light = c; return const SizedBox(); })),
+    ]));
+    expect(ecoDialogBarrier(dark), const Color(0xCC000000));
+    expect(ecoDialogBarrier(light), const Color(0x8C000000));
+    final t = EcoTokens.of(dark);
+    expect(ecoDialogLook(dark).panel.computeLuminance(), greaterThan(t.panel.computeLuminance()));
+    expect(ecoDialogLook(dark).edge, isNot(ecoDialogLook(dark).panel));
+  });
 }
