@@ -17,3 +17,4 @@ export 'src/auth/auth_gate.dart';
 export 'src/auth/account.dart';
 export 'src/auth/links.dart';
 export 'src/home_widget_bridge.dart';
+export 'src/update_bar.dart';
