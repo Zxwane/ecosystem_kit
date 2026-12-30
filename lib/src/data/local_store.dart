@@ -30,10 +30,13 @@ class LocalStore extends ChangeNotifier {
   static Future<LocalStore> open(String name, {DatabaseFactory? factory, String? directory}) async {
     final f = factory ?? databaseFactory;
     final dir = directory ?? await f.getDatabasesPath();
+    // An in-memory path is not a folder: Windows refuses ':' in a file name.
+    final inMemory = dir == inMemoryDatabasePath;
     final db = await f.openDatabase(
-      p.join(dir, '$name.db'),
+      inMemory ? inMemoryDatabasePath : p.join(dir, '$name.db'),
       options: OpenDatabaseOptions(
         version: 1,
+        singleInstance: !inMemory,
         onCreate: (db, _) async {
           await db.execute('''
             create table rows (
