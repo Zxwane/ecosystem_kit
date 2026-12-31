@@ -10,6 +10,7 @@ The shared Flutter kit for my apps (Timeline, Hangry, Journal, and whatever come
 - **Motion:** `EcoMotion.ease`, `EcoMotion.pop` and standard lengths.
 - **Settings:** `EcoSettingsPage` lays out every app's Settings the same way: Look (`EcoLookBox` with `EcoColourPick` rows), the app's own groups, `EcoAccountGroup`, a Danger zone of `EcoDangerRow`s, then the version line.
 - **Widgets:** `EcoButton`, `EcoChip`, `EcoIconButton`, `EcoTile`, `EcoCheck`, `EcoSegmented`, `EcoSection`, `EcoGroup`, `EcoRow`, `EcoHoldStepper`, `EcoEmpty`, `showEcoSheet`, `ecoConfirm`, `EcoToast` (with Undo).
+- **Loading:** `EcoSkeleton` with an `EcoBone` in the place of each word, number or picture still on its way, and `EcoSkeletonRows` for a whole list. `SyncEngine.filling` says when a phone is getting its first copy of an account.
 - **Data:** `LocalStore` (SQLite on the phone, rows shaped like the cloud tables) and `SyncEngine` (pushes local edits, pulls newer rows by `updated_at`, local unsent edits always win).
 - **Account:** `EcoBackend.init(...)` and `EcoSignInScreen`, one Supabase account across every app.
 - **Home screen widgets:** `EcoWidgetBridge` hands JSON to a native Android widget through home_widget.

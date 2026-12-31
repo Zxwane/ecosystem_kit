@@ -37,6 +37,18 @@ class SyncEngine extends ChangeNotifier with WidgetsBindingObserver {
   String? lastError;
   int pending = 0;
 
+  /// True while this phone gets its first copy of the account's rows, so a
+  /// list with nothing in it yet can say so with a skeleton instead of an
+  /// empty page. It ends with that sync, whatever came of it, and after
+  /// [fillLimit] at the latest.
+  bool get filling => _filling;
+  bool _filling = false;
+
+  /// The apps' own server calls give up after 12 seconds; this leaves room
+  /// for two in a row. Past it the empty page shows and rows still
+  /// appear as they land.
+  static const fillLimit = Duration(seconds: 25);
+
   Timer? _debounceTimer;
   Timer? _periodic;
   bool _running = false;
@@ -104,15 +116,20 @@ class SyncEngine extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     _running = true;
-    state = SyncState.syncing;
-    notifyListeners();
+    Timer? limit;
     try {
+      _filling = await _neverPulled();
+      if (_filling) limit = Timer(fillLimit, _filled);
+      state = SyncState.syncing;
+      notifyListeners();
       for (final t in tables) {
         await _push(t);
       }
       for (final t in tables) {
         await _pull(t);
       }
+      // The app reads the new rows a moment after they land.
+      if (_filling) await Future<void>.delayed(const Duration(milliseconds: 300));
       lastSynced = DateTime.now();
       lastError = null;
       state = SyncState.idle;
@@ -128,12 +145,28 @@ class SyncEngine extends ChangeNotifier with WidgetsBindingObserver {
     } finally {
       pending = await store.dirtyCount();
       _running = false;
+      limit?.cancel();
+      _filling = false;
       notifyListeners();
       if (_again) {
         _again = false;
         unawaited(syncNow());
       }
     }
+  }
+
+  void _filled() {
+    if (!_filling) return;
+    _filling = false;
+    notifyListeners();
+  }
+
+  /// Every table leaves a mark once it has come down whole, even an empty one.
+  Future<bool> _neverPulled() async {
+    for (final t in tables) {
+      if (await store.meta('pull:${t.name}') == null) return true;
+    }
+    return false;
   }
 
   Map<String, dynamic> _upload(Map<String, dynamic> row, String uid) {
